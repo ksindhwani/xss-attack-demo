@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Hotel Reviews &mdash; Legacy Admin Tools</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="topbar"><b>Legacy Admin Tools</b> &mdash; jQuery, no framework, no auto-escaping</div>
+  <div class="wrap">
+    <div class="box">
+      <p class="muted">
+        This app stands in for an old internal tool that never got rewritten in React.
+        React escapes text by default, which is exactly why these demos live here instead:
+        this code builds HTML strings by hand, the way a lot of real legacy code does.
+      </p>
+    </div>
+    <div class="box">
+      <h3>Intermediate</h3>
+      <ul>
+        <li><a href="profile.html?id=2">profile.html</a> &mdash; Attribute-Based XSS (#6) &amp; JavaScript URI XSS (#8)</li>
+        <li><a href="photo-caption.html?hotelId=1">photo-caption.html</a> &mdash; Event-Handler XSS (#7)</li>
+        <li><a href="stored-dom-widget.html?hotelId=1">stored-dom-widget.html</a> &mdash; Stored DOM XSS (#9)</li>
+        <li><a href="email-preview.html">email-preview.html</a> &mdash; Client-Side Template Injection (#12)</li>
+      </ul>
+      <h3>Advanced</h3>
+      <ul>
+        <li><a href="mxss.html">mxss.html</a> &mdash; Mutation XSS (#13)</li>
+        <li><a href="dom-clobbering.html">dom-clobbering.html</a> &mdash; DOM Clobbering (#14)</li>
+        <li><a href="prototype-pollution.html">prototype-pollution.html</a> &mdash; Prototype Pollution to XSS (#15)</li>
+        <li><a href="dangling-markup.html">dangling-markup.html</a> &mdash; Dangling Markup Injection (#16, limited demo)</li>
+        <li><a href="csp-bypass.html">csp-bypass.html</a> &mdash; CSP-Bypass XSS (#17)</li>
+        <li><a href="service-worker.html">service-worker.html</a> &mdash; Service Worker / Cache-Poisoned XSS (#19)</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

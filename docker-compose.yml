@@ -1,0 +1,78 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-xss_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xss_app_password}
+      POSTGRES_DB: ${POSTGRES_DB:-xss_demo}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-xss_app} -d ${POSTGRES_DB:-xss_demo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-xss_app}:${POSTGRES_PASSWORD:-xss_app_password}@postgres:5432/${POSTGRES_DB:-xss_demo}?sslmode=disable
+      PORT: ${BACKEND_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:-change-me-for-a-real-deployment-this-is-a-demo-secret}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@hotelreviews.test}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-AdminPass123!}
+      SEED_USER1_EMAIL: ${SEED_USER1_EMAIL:-alice@hotelreviews.test}
+      SEED_USER1_PASSWORD: ${SEED_USER1_PASSWORD:-UserPass123!}
+      SEED_USER2_EMAIL: ${SEED_USER2_EMAIL:-bob@hotelreviews.test}
+      SEED_USER2_PASSWORD: ${SEED_USER2_PASSWORD:-UserPass123!}
+      SEED_USER3_EMAIL: ${SEED_USER3_EMAIL:-carol@hotelreviews.test}
+      SEED_USER3_PASSWORD: ${SEED_USER3_PASSWORD:-UserPass123!}
+      CORS_ALLOWED_ORIGINS: "http://localhost:${FRONTEND_PORT:-3000},http://localhost:${LEGACY_PORT:-3001}"
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+  legacy-jquery:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - ./legacy-jquery:/usr/share/nginx/html:ro
+    ports:
+      - "${LEGACY_PORT:-3001}:80"
+
+  attacker-server:
+    build:
+      context: ./attacker-server
+    restart: unless-stopped
+    environment:
+      PORT: ${ATTACKER_PORT:-4000}
+    ports:
+      - "${ATTACKER_PORT:-4000}:4000"
+    volumes:
+      - attacker_loot:/data
+
+volumes:
+  pg_data:
+  attacker_loot:

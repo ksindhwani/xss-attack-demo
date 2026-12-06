@@ -1,0 +1,39 @@
+/* Deliberately plain -- this app exists to demo attacks, not to look nice. */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: #f4f4f4;
+  color: #222;
+}
+.navbar {
+  background: #1b2a4a;
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.navbar a { color: white; text-decoration: none; }
+.navbar a:hover { text-decoration: underline; }
+.navbar .spacer { flex: 1; }
+.container { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+.card { background: white; border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+.hotel-card img { max-width: 100%; }
+input, textarea, select, button {
+  font-size: 15px;
+  padding: 8px;
+  margin: 4px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+button { width: auto; background: #1b2a4a; color: white; border: none; border-radius: 4px; padding: 8px 16px; cursor: pointer; }
+button.danger { background: #a3261d; }
+button.secondary { background: #777; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; color: white; }
+.badge.vuln { background: #c0392b; }
+.badge.fixed { background: #1e8e5a; }
+.flag-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; }
+.error { color: #a3261d; font-weight: bold; }
+.muted { color: #666; font-size: 13px; }
+.stars { color: #d99a2b; }

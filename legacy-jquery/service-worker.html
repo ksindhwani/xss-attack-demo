@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Service Worker XSS &mdash; Legacy Admin Tool</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="topbar"><a href="index.html">&larr; Legacy Admin Tools</a></div>
+  <div class="wrap">
+    <h1>Service Worker / Cache-Poisoned XSS (#19)</h1>
+    <div id="flagbar"></div>
+    <div class="box">
+      <p class="muted">
+        Imagine attack #2 (Stored XSS) got us here: a payload ran once and registered
+        <code>sw.js</code> for this origin. From now on, this worker decides what
+        <code>/victim-content.json</code> returns -- the real file on disk no longer matters.
+      </p>
+      <ol>
+        <li>Click "Fetch victim content" &mdash; you'll see the real server content.</li>
+        <li>Click "Register malicious service worker" (simulating the stored-XSS payload).</li>
+        <li>Click "Fetch victim content" again &mdash; now poisoned, even though the file on disk never changed.</li>
+      </ol>
+      <button id="fetchContent">Fetch victim content</button>
+      <button id="register">Register malicious service worker</button>
+      <button id="unregister" class="secondary">Unregister service worker (reset)</button>
+      <pre id="output" style="background:#eee; padding:8px; margin-top:12px;"></pre>
+    </div>
+  </div>
+
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    loadFlags(function (isVulnerable) {
+      $('#flagbar').html('<div class="flagbar">service_worker_xss: ' + (isVulnerable('service_worker_xss') ? 'VULNERABLE' : 'fixed') + '</div>');
+    });
+
+    $('#fetchContent').on('click', function () {
+      fetch('/victim-content.json?' + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (data) { $('#output').text(JSON.stringify(data, null, 2)); });
+    });
+
+    $('#register').on('click', function () {
+      if (!('serviceWorker' in navigator)) {
+        $('#output').text('Service workers are not available (are you on http:// with a non-localhost host?).');
+        return;
+      }
+      navigator.serviceWorker.register('sw.js').then(function () {
+        $('#output').text('Malicious service worker registered. Fetch victim content again.');
+      });
+    });
+
+    $('#unregister').on('click', function () {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.unregister(); });
+        $('#output').text('Unregistered ' + regs.length + ' service worker(s). Reload the page to fully reset.');
+      });
+    });
+  </script>
+</body>
+</html>
