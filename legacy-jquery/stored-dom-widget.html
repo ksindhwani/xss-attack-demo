@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Reviews Widget &mdash; Legacy Admin Tool</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="topbar"><a href="index.html">&larr; Legacy Admin Tools</a></div>
+  <div class="wrap">
+    <h1>Embeddable reviews widget</h1>
+    <div id="flagbar"></div>
+    <div class="box">
+      <h3>Attack #9 &mdash; Stored DOM XSS</h3>
+      <p class="muted">
+        This widget fetches review data from the SAME API the React app uses (the server
+        never escapes anything -- that's normal for a JSON API). The difference is entirely
+        in how THIS page writes the data into the DOM: <code>.html()</code> instead of
+        <code>.text()</code>.
+      </p>
+      <p class="muted">
+        A review that's perfectly safe on the public React page can still fire here, because
+        the escaping decision is made again, separately, on every page that renders it.
+      </p>
+    </div>
+    <div id="reviews"></div>
+  </div>
+
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    var hotelId = new URLSearchParams(window.location.search).get('hotelId') || '1';
+
+    loadFlags(function (isVulnerable) {
+      $('#flagbar').html('<div class="flagbar">stored_dom_xss: ' + (isVulnerable('stored_dom_xss') ? 'VULNERABLE' : 'fixed') + '</div>');
+
+      $.getJSON(API_BASE + '/api/hotels/' + hotelId + '/reviews', function (reviews) {
+        var vulnerable = isVulnerable('stored_dom_xss');
+        var $container = $('#reviews');
+        $container.empty();
+
+        $.each(reviews, function (_, review) {
+          var $card = $('<div class="box"></div>');
+          if (vulnerable) {
+            // VULNERABLE: .html() parses the string as markup and runs any script-like
+            // content in it.
+            $card.html('<b>' + review.title + '</b><br>' + review.body);
+          } else {
+            // TODO(you): fix for Stored DOM XSS (#9). Use .text() (or build child
+            // nodes with document.createTextNode) instead of .html(), so the review
+            // content is always treated as plain text, never as markup.
+            $card.html('<b>' + review.title + '</b><br>' + review.body);
+          }
+          $container.append($card);
+        });
+
+        if (reviews.length === 0) {
+          $container.html('<p class="muted">No reviews yet for this hotel.</p>');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
